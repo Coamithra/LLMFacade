@@ -576,6 +576,22 @@ class LlamaCppServerProvider(Provider):
                 "GPU-resident.",
                 stacklevel=2,
             )
+        if entry.fit and entry.n_gpu_layers is not None and entry.n_gpu_layers >= 0:
+            # As of llama.cpp b10057 (July 2026), --fit aborts when
+            # --n-gpu-layers is explicitly set instead of adjusting around it,
+            # so the "OOM-safe by default" promise of fit=True is silently
+            # voided and an oversized model crashes the server at load. Older
+            # builds still honor the combo, hence a warning rather than an
+            # error. See docs/learnings/llamacpp-fit-vs-explicit-ngl.md.
+            warnings.warn(
+                f"model {entry.model_id!r} sets fit=True (the default) together with "
+                f"an explicit n_gpu_layers={entry.n_gpu_layers}. Since llama.cpp "
+                "b10057 an explicit n_gpu_layers makes --fit abort instead of "
+                "adjusting, so a model larger than VRAM will crash at load. Drop "
+                "n_gpu_layers to let --fit place layers (its default is 'as much "
+                "as fits'), or set fit=False to take manual control.",
+                stacklevel=2,
+            )
         assert self._supervisor is not None
         self._supervisor.register(entry)
         self._maybe_estimate_fit(entry)
