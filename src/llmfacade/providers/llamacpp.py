@@ -1295,14 +1295,22 @@ class LlamaCppServerProvider(Provider):
         self._fit_estimates[entry.model_id] = parsed
 
     def log_metadata(self, *, model_id: str) -> dict[str, Any] | None:
-        """Surface per-model extras for the conversation log header: the cached
-        `fit_estimate` (managed mode only) and the detected/declared
-        `thinking_style` (either mode, when known). Returns `None` when neither
+        """Surface per-model extras for the conversation log header: the
+        launch entry's `gguf` path (+ `mmproj_path` when set) and the cached
+        `fit_estimate` (managed mode only), plus the detected/declared
+        `thinking_style` (either mode, when known). Returns `None` when none
         is known. The inner `fit_estimate` is a shallow copy — currently safe
         because every value is a primitive; if it ever holds nested containers,
         switch to `copy.deepcopy`."""
         out: dict[str, Any] = {}
         if self._managed:
+            if self._supervisor is not None:
+                for entry in self._supervisor.entries:
+                    if entry.model_id == model_id:
+                        out["gguf"] = entry.gguf
+                        if entry.mmproj_path is not None:
+                            out["mmproj_path"] = entry.mmproj_path
+                        break
             est = self._fit_estimates.get(model_id)
             if est is not None:
                 out["fit_estimate"] = dict(est)

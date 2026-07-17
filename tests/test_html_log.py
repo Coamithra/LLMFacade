@@ -20,9 +20,11 @@ def test_html_sibling_created(mock_model, tmp_path: Path):
     text = html.read_text(encoding="utf-8")
     assert text.startswith("<!DOCTYPE html>")
     assert "<style>" in text
-    # The convo and provider name are visible in the header.
-    assert "mock" in text
-    assert "mock-model" in text
+    # The provider and model are visible in the header, with labels so a
+    # reader knows which chip is which (the model id alone can be an
+    # arbitrary alias like "invoice-md").
+    assert "provider <code>mock</code>" in text
+    assert "model <code>mock-model</code>" in text
     # The user message and assistant reply made it into the body.
     assert "hi" in text
     assert "ok" in text

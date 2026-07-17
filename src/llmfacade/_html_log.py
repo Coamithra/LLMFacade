@@ -285,8 +285,8 @@ class HtmlLogger:
         title = f"{convo_name} · {provider}:{model_id}"
         started = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
         subtitle = (
-            f"<code>{_escape(provider)}</code> · "
-            f"<code>{_escape(model_id)}</code> · "
+            f"provider <code>{_escape(provider)}</code> · "
+            f"model <code>{_escape(model_id)}</code> · "
             f"{len(system_blocks)} system block(s) · "
             f"{len(tools)} tool(s) · "
             f"started {started}"
