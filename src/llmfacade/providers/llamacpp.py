@@ -535,6 +535,27 @@ class LlamaCppServerProvider(Provider):
                 raise FileNotFoundError(f"mmproj_path not found: {mmproj_p}")
             mmproj_value = str(mmproj_p)
 
+        ngl = merged.get("n_gpu_layers")
+        if merged.get("fit", True) and ngl is not None and ngl >= 0:
+            # fit=True means llmfacade owns GPU placement ("use as much VRAM
+            # as fits, spill the rest to RAM") and callers shouldn't have to
+            # know llama.cpp's -ngl lore. Since llama.cpp b10057 an explicit
+            # --n-gpu-layers makes --fit abort instead of adjusting, so
+            # forwarding the legacy `n_gpu_layers=99` idiom would crash an
+            # oversized model at first completion. Drop the knob (before
+            # model-id derivation, so the id reflects what actually runs);
+            # fit=False forwards it verbatim for deliberate manual control.
+            # -1 ("runtime decides") passes through — it doesn't abort the
+            # fit and is part of the n_cpu_moe MoE-spill recipe. See
+            # docs/learnings/llamacpp-fit-vs-explicit-ngl.md.
+            warnings.warn(
+                f"ignoring n_gpu_layers={ngl}: fit=True (the default) owns GPU "
+                "placement and offloads as many layers as fit. Set fit=False to "
+                "take manual control of n_gpu_layers.",
+                stacklevel=2,
+            )
+            merged["n_gpu_layers"] = None
+
         derived = derive_model_id(merged, name)
         fit_target = merged.get("fit_target")
         entry = _LaunchEntry(
@@ -574,22 +595,6 @@ class LlamaCppServerProvider(Provider):
                 "If the server fails to start with a CUDA out-of-memory error, drop "
                 "mlock (keep no_mmap). The combo is fine when most of the model is "
                 "GPU-resident.",
-                stacklevel=2,
-            )
-        if entry.fit and entry.n_gpu_layers is not None and entry.n_gpu_layers >= 0:
-            # As of llama.cpp b10057 (July 2026), --fit aborts when
-            # --n-gpu-layers is explicitly set instead of adjusting around it,
-            # so the "OOM-safe by default" promise of fit=True is silently
-            # voided and an oversized model crashes the server at load. Older
-            # builds still honor the combo, hence a warning rather than an
-            # error. See docs/learnings/llamacpp-fit-vs-explicit-ngl.md.
-            warnings.warn(
-                f"model {entry.model_id!r} sets fit=True (the default) together with "
-                f"an explicit n_gpu_layers={entry.n_gpu_layers}. Since llama.cpp "
-                "b10057 an explicit n_gpu_layers makes --fit abort instead of "
-                "adjusting, so a model larger than VRAM will crash at load. Drop "
-                "n_gpu_layers to let --fit place layers (its default is 'as much "
-                "as fits'), or set fit=False to take manual control.",
                 stacklevel=2,
             )
         assert self._supervisor is not None

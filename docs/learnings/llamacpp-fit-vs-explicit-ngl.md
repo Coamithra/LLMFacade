@@ -27,12 +27,17 @@ combo was fine; after, setting `n_gpu_layers` silently voids the fit. The classi
 existed) is exactly the value that triggers it, and it was sitting in consumer code
 (LauraAdminHelper's `combine_invoices.py`).
 
-Since 2026-07-17, `new_model()` warns when the merged config has `fit=True` plus an
-explicit `n_gpu_layers >= 0` (a `-1` is the modern "runtime decides" spelling and
-doesn't trip the abort). Fix on the caller side: **delete the `n_gpu_layers` knob**
-and let `--fit` place layers — its default is "as much as fits", which is what
-`99` always meant to say. Callers who genuinely want manual placement should set
-`fit=False` to make that explicit.
+Since 2026-07-17, llmfacade resolves the contradiction itself: under `fit=True`
+(the default), `new_model()` **drops** an explicit `n_gpu_layers >= 0` from the
+merged config with a warning — the fit owns placement, and callers get the
+intended semantic ("use as much VRAM as fits, spill the rest to RAM") with zero
+knobs. The drop happens before model-id derivation, so the id matches a config
+that never set the knob. `-1` (the modern "runtime decides" spelling) passes
+through silently — it doesn't trip the abort and is part of the `n_cpu_moe`
+MoE-spill recipe. Callers who genuinely want manual placement set `fit=False`,
+which forwards `n_gpu_layers` verbatim. The design principle: llama.cpp's `-ngl`
+lore (why "99", why `-1`, why the abort) stays inside the provider; the facade
+surface is just `fit` on/off.
 
 ## Symptom checklist (how this presents next time)
 
