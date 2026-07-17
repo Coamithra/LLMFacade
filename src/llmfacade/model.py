@@ -172,7 +172,7 @@ class Model:
         self,
         *,
         name: str | None = None,
-        system_blocks: list[SystemBlock | str] | None = None,
+        system_blocks: list[SystemBlock | str] | SystemBlock | str | None = None,
         tools: list[Tool] | None = None,
         log_dir: Any | None = None,
         log_path: Any | None = None,
