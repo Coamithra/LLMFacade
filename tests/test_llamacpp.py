@@ -997,6 +997,41 @@ def test_log_metadata_returns_copy_not_aliased(tmp_path: Path) -> None:
     assert p._fit_estimates["m"] == {"context_size": 4096}
 
 
+def test_log_metadata_includes_gguf_for_registered_model(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The header must record which model file backs the alias model_id."""
+    gguf = tmp_path / "qwen.gguf"
+    gguf.write_bytes(b"fake")
+    p = LlamaCppServerProvider(llmfacade_dir=tmp_path / "sess")
+    import shutil as _shutil
+
+    monkeypatch.setattr(_shutil, "which", lambda _b: None)
+    model = p.new_model(gguf=str(gguf), name="invoice-md")
+    meta = p.log_metadata(model_id=model.model_id)
+    assert meta is not None
+    assert meta["gguf"] == str(gguf)
+    assert "mmproj_path" not in meta
+
+
+def test_log_metadata_includes_mmproj_when_set(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    gguf = tmp_path / "qwen.gguf"
+    gguf.write_bytes(b"fake")
+    mmproj = tmp_path / "mmproj.gguf"
+    mmproj.write_bytes(b"fake")
+    p = LlamaCppServerProvider(llmfacade_dir=tmp_path / "sess")
+    import shutil as _shutil
+
+    monkeypatch.setattr(_shutil, "which", lambda _b: None)
+    model = p.new_model(gguf=str(gguf), name="vlm", mmproj_path=str(mmproj))
+    meta = p.log_metadata(model_id=model.model_id)
+    assert meta is not None
+    assert meta["gguf"] == str(gguf)
+    assert meta["mmproj_path"] == str(mmproj)
+
+
 def test_new_model_silently_skips_when_fit_params_missing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -1009,9 +1044,13 @@ def test_new_model_silently_skips_when_fit_params_missing(
     model = p.new_model(gguf=str(gguf), name="m")
     assert p._fit_estimates[model.model_id] is None
     # log_metadata no longer returns None for a managed model: it also surfaces
-    # the auto-detected thinking_style. The fake gguf has no readable chat
-    # template, so the style is UNKNOWN and there's no fit_estimate key.
-    assert p.log_metadata(model_id=model.model_id) == {"thinking_style": "unknown"}
+    # the gguf path and the auto-detected thinking_style. The fake gguf has no
+    # readable chat template, so the style is UNKNOWN and there's no
+    # fit_estimate key.
+    assert p.log_metadata(model_id=model.model_id) == {
+        "gguf": str(gguf),
+        "thinking_style": "unknown",
+    }
 
 
 def test_new_model_skips_estimate_when_fit_disabled(
