@@ -862,6 +862,37 @@ def test_managed_mode_new_model_no_warn_with_only_one_flag(tmp_path: Path) -> No
         p.new_model(gguf=str(gguf), name="only-mlock", mlock=True)
 
 
+def test_managed_mode_new_model_warns_on_fit_plus_explicit_ngl(tmp_path: Path) -> None:
+    """Since llama.cpp b10057 an explicit --n-gpu-layers makes --fit abort
+    instead of adjusting, so fit=True (the default) + n_gpu_layers is a
+    crash-at-load footgun on oversized models. new_model must warn."""
+    gguf = tmp_path / "q.gguf"
+    gguf.write_bytes(b"fake")
+    p = LlamaCppServerProvider(llmfacade_dir=tmp_path / "sess")
+    with pytest.warns(UserWarning, match="sets fit=True .* n_gpu_layers=99"):
+        p.new_model(gguf=str(gguf), name="m", n_gpu_layers=99)
+
+
+def test_managed_mode_no_warn_when_fit_disabled(tmp_path: Path) -> None:
+    gguf = tmp_path / "q.gguf"
+    gguf.write_bytes(b"fake")
+    p = LlamaCppServerProvider(llmfacade_dir=tmp_path / "sess")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        p.new_model(gguf=str(gguf), name="m", n_gpu_layers=99, fit=False)
+
+
+def test_managed_mode_no_warn_on_ngl_minus_one(tmp_path: Path) -> None:
+    """-1 is the modern 'let the runtime decide' spelling and doesn't trip
+    the upstream fit abort, so it must not warn."""
+    gguf = tmp_path / "q.gguf"
+    gguf.write_bytes(b"fake")
+    p = LlamaCppServerProvider(llmfacade_dir=tmp_path / "sess")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        p.new_model(gguf=str(gguf), name="m", n_gpu_layers=-1)
+
+
 def test_managed_mode_explicit_name_used_as_model_id(tmp_path: Path) -> None:
     gguf = tmp_path / "qwen.gguf"
     gguf.write_bytes(b"fake")
@@ -870,6 +901,7 @@ def test_managed_mode_explicit_name_used_as_model_id(tmp_path: Path) -> None:
     assert model.model_id == "qwen-fast"
 
 
+@pytest.mark.filterwarnings("ignore:model .* sets fit=True")
 def test_managed_mode_provider_defaults_cascade_into_model(tmp_path: Path) -> None:
     gguf = tmp_path / "q.gguf"
     gguf.write_bytes(b"fake")
@@ -884,6 +916,7 @@ def test_managed_mode_provider_defaults_cascade_into_model(tmp_path: Path) -> No
     assert entry.cache_type_k == "q8_0"
 
 
+@pytest.mark.filterwarnings("ignore:model .* sets fit=True")
 def test_managed_mode_model_overrides_provider_defaults(tmp_path: Path) -> None:
     gguf = tmp_path / "q.gguf"
     gguf.write_bytes(b"fake")
