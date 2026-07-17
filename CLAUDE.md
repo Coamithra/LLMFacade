@@ -156,7 +156,7 @@ Every provider declares `SUPPORTS: frozenset[str]` listing the knob names it acc
 
 ### Conversation lifecycle
 
-- Construction: `model.new_conversation(name=..., system_blocks=..., tools=..., log_dir=..., log_path=..., **defaults)`. Everything is set here, immutably. `name` defaults to `convo-<8hex>` and doubles as the log filename.
+- Construction: `model.new_conversation(name=..., system_blocks=..., tools=..., log_dir=..., log_path=..., **defaults)`. Everything is set here, immutably. `name` defaults to `convo-<8hex>` and doubles as the log filename. `system_blocks` takes a list of `SystemBlock | str`, or a bare `str` / `SystemBlock` (auto-wrapped to a single block — a bare string is one block, never iterated char-by-char).
 - `add_user_message` / `add_assistant_message` / `add_tool_result` mutate history; `send` / `asend` / `stream` / `astream` are strict single round-trips.
 - Tool calls in a response are returned to the caller. Dispatch them yourself (or via `helpers.run_bound_tools`) and append results before the next call.
 - `snapshot()` returns an opaque token capturing history; `rollback(snap)` restores it. `clone(*, name=None, log_dir=None, log_path=None, cache_dir=None, cache_mode=None)` deep-copies everything into a fresh conversation that resolves its log path and response-cache settings through the same cascade as a fresh `new_conversation`.

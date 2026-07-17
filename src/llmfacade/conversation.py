@@ -166,13 +166,16 @@ def _abbreviate_lines(text: str, *, head: int = 3, tail: int = 3) -> str:
 
 
 def _coerce_system_blocks(
-    raw: list[SystemBlock | str] | None,
+    raw: list[SystemBlock | str] | SystemBlock | str | None,
     supports_cache: bool,
     provider: str,
     model: str,
 ) -> list[SystemBlock]:
     if not raw:
         return []
+    # A bare string is one block, not an iterable of single-character blocks.
+    if isinstance(raw, (str, SystemBlock)):
+        raw = [raw]
     out: list[SystemBlock] = []
     for sb in raw:
         if isinstance(sb, str):
@@ -385,7 +388,7 @@ class Conversation:
         *,
         model: Model,
         name: str | None = None,
-        system_blocks: list[SystemBlock | str] | None = None,
+        system_blocks: list[SystemBlock | str] | SystemBlock | str | None = None,
         tools: list[Tool] | None = None,
         log_dir: Any | None = None,
         log_path: Any | None = None,

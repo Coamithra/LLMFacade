@@ -53,6 +53,19 @@ def test_system_blocks_at_construction(mock_model):
     assert convo.system_blocks[0].cache is False
 
 
+def test_system_blocks_bare_string_becomes_one_block(mock_model):
+    convo = mock_model.new_conversation(system_blocks="you are X")
+    assert len(convo.system_blocks) == 1
+    assert convo.system_blocks[0].text == "you are X"
+    assert convo.system_blocks[0].cache is False
+
+
+def test_system_blocks_bare_systemblock_becomes_one_block(mock_model):
+    convo = mock_model.new_conversation(system_blocks=SystemBlock(text="you are X"))
+    assert len(convo.system_blocks) == 1
+    assert convo.system_blocks[0].text == "you are X"
+
+
 def test_snapshot_rollback_restores_history(started_convo):
     started_convo.add_user_message("first")
     snap = started_convo.snapshot()
