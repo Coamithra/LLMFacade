@@ -44,7 +44,7 @@ Matches CI (`.github/workflows/ci.yml`, Python 3.10 to 3.13): `ruff check src/ t
 
 ## Rules
 
-- Downstream projects install this library from `main` (`how-to-link.txt` pins `@main`), and MTGAI imports the root checkout directly through an editable install, so a merge to `main` reaches them at once. Treat a change to the public API as a release.
+- There are no release tags: downstream projects install this library from `main` (`how-to-link.txt` pins `@main`, or a commit SHA for a fixed version), and MTGAI imports the root checkout directly through an editable install, so every merge to `main` is a release that reaches them at once. Treat a change to the public API accordingly.
 - Keep `dependencies = []` in `pyproject.toml`. Provider SDKs are optional extras imported inside the provider code, never at module top level, so `import llmfacade` works with no extras installed.
 - Configuration is constructor-only: identity and generation knobs are supplied at construction and immutable afterwards (per-call overrides go through `send` / `stream` kwargs). There is no `Start()` step; don't add setters. See `docs/ARCHITECTURE.md`.
 - Query capabilities with `is_available(...)` / `get_capabilities()`; never catch `UnsupportedFeature` to branch.
