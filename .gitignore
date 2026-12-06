@@ -13,6 +13,9 @@ dist/
 wheels/
 pip-wheel-metadata/
 
+# Worktrees
+.trees/
+
 # Virtual environments
 .venv/
 venv/
