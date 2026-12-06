@@ -146,4 +146,4 @@ chat stages won't change. (That's an MTGAI config change, not an LLMFacade one.)
 - `no_mmap` / `mlock` are now implemented `LAUNCH_KNOBS` (settings.py) -- this entry's actionable facade work is DONE; the plan file was removed.
 - `docs/learnings/qwen3.6-27b-12gb.md` — dense vs MoE; why `n_cpu_moe` is a no-op on dense models.
 - `docs/learnings/llamacpp-reasoning-tool-calling.md` — `--jinja` / `enable_thinking` interplay.
-- `CLAUDE.md` → llama.cpp provider quirks: `n_cpu_moe`, `cache_type_k/v`, `flash_attn`, autofit.
+- `docs/llamacpp.md`: `n_cpu_moe`, `cache_type_k/v`, `flash_attn`, autofit.

@@ -39,7 +39,7 @@ room left for KV** — no expert spill, no `n_cpu_moe`, no homebrew IQ2 quant. T
   `n_cpu_moe` knob is a **no-op** (there are no expert weights to bury in RAM). The
   difference from Qwen is that here it *doesn't matter* — the whole model fits on the GPU,
   so you never need to offload anything. See `docs/learnings/qwen3.6-27b-12gb.md` and
-  CLAUDE.md → llama.cpp quirks (`n_cpu_moe` semantics). [S0]
+  `docs/llamacpp.md` (`n_cpu_moe` semantics). [S0]
 
 ## Finding 2 — Architecture (12 GB-relevant bits)
 
@@ -122,13 +122,13 @@ provider.new_model(
 )
 ```
 
-Notes tying back to existing CLAUDE.md quirks:
+Notes tying back to existing `docs/llamacpp.md` quirks:
 - `n_cpu_moe` intentionally absent — dense model (same reason as Qwen3.6-27B).
 - `mmproj_path` is the facade knob that actually turns on vision; without it llama-server
   serves text-only even though the GGUF advertises multimodal. Drop it (and narrow with
   `capability_override=provider.SUPPORTS - {"vision"}`) for a text-only deploy.
 - `jinja=True` + `flash_attn="on"` are the same Gemma 4 gotchas documented for the 26B
-  (`docs/learnings/llamacpp-reasoning-tool-calling.md`, CLAUDE.md → llama.cpp quirks).
+  (`docs/learnings/llamacpp-reasoning-tool-calling.md`, `docs/llamacpp.md`).
 
 ## Benchmark results (2026-06-05)
 

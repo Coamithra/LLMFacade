@@ -163,5 +163,5 @@ calculus flips and aggressive expert compression becomes a pure win.
 
 - `docs/learnings/llamacpp-reasoning-tool-calling.md` — the chat-template fix (Path A).
 - `docs/learnings/qwen3.6-27b-12gb.md` — 12 GB-card fit analysis; MoE vs dense; `n_cpu_moe`.
-- `CLAUDE.md` → llama.cpp provider quirks: `n_cpu_moe`, `flash_attn`, autofit, `jinja`.
+- `docs/llamacpp.md`: `n_cpu_moe`, `flash_attn`, autofit, `jinja`.
 - Local toolchain: `C:\Tools\llama.cpp\`.

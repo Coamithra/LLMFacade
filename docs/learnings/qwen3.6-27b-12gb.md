@@ -14,9 +14,9 @@ Yes, **Qwen3.6-27B exists** and Unsloth ships a full GGUF quant ladder including
 - "Qwen3.6-27B has 27 billion parameters... released on Hugging Face Hub and ModelScope on April 22, 2026, under Apache 2.0." [S3]
 - Model card: *"Number of Parameters: 27B... Number of Layers: 64... Hidden Layout: 16 × (3 × (Gated DeltaNet → FFN) → 1 × (Gated Attention → FFN))"* — and: *"Qwen3.6-27B is a dense model, not a mixture-of-experts (MoE) model... all parameters are active per token."* [S4]
 
-The Gemma baseline is the opposite: `gemma-4-26B-A4B` — the `A4B` means **~4B active** (sparse MoE), exactly the case the LLMFacade CLAUDE.md describes the `n_cpu_moe` trick for ("keeps only the chosen experts moving across PCIe per token"). [S0]
+The Gemma baseline is the opposite: `gemma-4-26B-A4B` — the `A4B` means **~4B active** (sparse MoE), exactly the case LLMFacade's `docs/llamacpp.md` describes the `n_cpu_moe` trick for ("keeps only the chosen experts moving across PCIe per token"). [S0]
 
-**Why this matters for 12 GB:** the way a 13.6 GB Gemma file fits on a 12 GB card is the MoE expert-offload trick — keep the per-token hot path (router + attention + the small active-expert slice) on GPU via `n_gpu_layers=-1`, and bury the bulk expert weights in system RAM with `n_cpu_moe`. A dense model has **no expert weights to offload** — `n_cpu_moe` is a no-op. To fit dense Qwen3.6-27B in 12 GB you must offload *whole transformer layers* (`n_gpu_layers < 64`), and every CPU-resident layer runs its **full** compute on CPU per token — the slow path the CLAUDE.md warns about ("plain `n_gpu_layers=25` puts ~70% of every token's compute on CPU"). [S0]
+**Why this matters for 12 GB:** the way a 13.6 GB Gemma file fits on a 12 GB card is the MoE expert-offload trick — keep the per-token hot path (router + attention + the small active-expert slice) on GPU via `n_gpu_layers=-1`, and bury the bulk expert weights in system RAM with `n_cpu_moe`. A dense model has **no expert weights to offload** — `n_cpu_moe` is a no-op. To fit dense Qwen3.6-27B in 12 GB you must offload *whole transformer layers* (`n_gpu_layers < 64`), and every CPU-resident layer runs its **full** compute on CPU per token — the slow path `docs/llamacpp.md` warns about ("plain `n_gpu_layers=25` puts ~70% of every token's compute on CPU"). [S0]
 
 ## Finding 2 — Quant sizes (Unsloth `Qwen3.6-27B-GGUF`)
 
@@ -50,7 +50,7 @@ Note: found a plain `Qwen3.6-27B-IQ4_XS.gguf` (15.4 GB) but **not** a file liter
 - No source benchmarks actual tokens/s for dense Qwen3.6-27B with partial offload on a 12 GB card specifically.
 
 ## Sources
-- [S0] `C:\Programming\LLMFacade\CLAUDE.md` — `n_cpu_moe` semantics; `A4B` = MoE 4B-active.
+- [S0] `C:\Programming\LLMFacade\docs\llamacpp.md` — `n_cpu_moe` semantics; `A4B` = MoE 4B-active.
 - [S1] https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF/blob/main/gemma-4-26B-A4B-it-UD-IQ4_XS.gguf — baseline, 13.6 GB, MoE.
 - [S2] https://huggingface.co/unsloth/Qwen3.6-27B-GGUF/tree/main — quant file sizes.
 - [S3] https://qwen.ai/blog?id=qwen3.6-27b ; https://simonwillison.net/2026/apr/22/qwen36-27b/ — release, dense, multimodal.
