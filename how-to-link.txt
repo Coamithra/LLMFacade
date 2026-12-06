@@ -2,7 +2,8 @@ How to use llmfacade in another project
 ========================================
 
 Repo: https://github.com/Coamithra/LLMFacade.git
-Pinned ref: @main (change to a tag like @v0.1.0 once you start tagging)
+Pinned ref: @main. There are no release tags: every merge to main is a
+release, so pin a commit SHA if you need a fixed version.
 
 
 1. Add the dependency
@@ -23,7 +24,7 @@ With provider extras (pulls the SDKs you actually need):
 
     llmfacade[anthropic,openai] @ git+https://github.com/Coamithra/LLMFacade.git@main
 
-Available extras: anthropic, openai, google, llamacpp, tokenizers, all
+Available extras: anthropic, openai, google, llamacpp, localimage, tokenizers, all
 
 
 2. Install
@@ -59,10 +60,9 @@ To refresh:
 
     pip install --upgrade --force-reinstall "llmfacade @ git+https://github.com/Coamithra/LLMFacade.git@main"
 
-Or pin to a specific commit / tag for reproducibility:
+Or pin to a specific commit for reproducibility:
 
     llmfacade @ git+https://github.com/Coamithra/LLMFacade.git@<sha>
-    llmfacade @ git+https://github.com/Coamithra/LLMFacade.git@v0.1.0
 
 
 5. Local dev workflow (optional)
