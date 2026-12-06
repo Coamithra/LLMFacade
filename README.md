@@ -330,4 +330,4 @@ ruff format src/
 pytest
 ```
 
-Integration tests under `tests/integration/` hit real provider APIs and burn credits; they're gated behind `pytest -m integration` and skipped by default. See `CONTRIBUTING.md` for the full dev-loop expectations.
+Integration tests under `tests/integration/` hit real provider APIs and burn credits; they're gated behind `pytest -m integration` and skipped by default. See `CLAUDE.md` for the full dev-loop expectations.
